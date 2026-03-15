@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8">
+    <title>Açaí Roxinho - Dashboard</title>
+    
+    <style id="admin-style">
+        .admin-only { display: none !important; }
+    </style>
+
+    <script src="jadson.js"></script>
+    <script src="pedidos-admin.js"></script>
+    
+    <style>
+        /* Reset de estilos e fontes globais */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { display: block; height: 100vh; background-color: #f4f4f9; overflow-x: hidden; overflow-y: auto;}
+
+        /* Topo da página (Cabeçalho) */
+        .top-header { background: #16012b; color: white; padding: 15px; display: flex; align-items: center; gap: 20px; }
+        .menu-btn { font-size: 24px; cursor: pointer; color: white; }
+        .header-info { display: flex; align-items: center; gap: 10px; }
+        
+        /* Emblema de Login */
+        .login-emblem { background: #fff; padding: 5px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .login-emblem:hover { transform: scale(1.1); }
+
+        /* Menu Lateral (Sidebar) com animação de deslize */
+        .sidebar { width: 240px; background: #16012b; color: white; padding: 20px 15px; display: flex; flex-direction: column; gap: 15px; position: fixed; left: -240px; top: 0; height: 100%; transition: 0.3s; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); }
+        .sidebar.active { left: 0; }
+        .logo-display { width: 100px; height: 100px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; margin: 0 auto 10px; display: none; }
+        .sidebar a { color: #d1c4e9; text-decoration: none; padding: 12px 10px; border-radius: 8px; font-weight: 500; cursor: pointer; display: block; font-size: 14px; }
+        .sidebar a:hover { background: #6a1b9a; color: white; }
+        
+        /* Área de conteúdo principal */
+        .main-content { padding: 40px; width: 100%; }
+        .tab-section { display: none; }
+        .active-tab { display: block; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        
+        /* Cards de produtos do cardápio */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; padding: 10px; width: 100%; }
+        .card { background: white; padding: 15px; border-radius: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s ease; display: flex; flex-direction: column; height: 300px; justify-content: space-between; }
+        .card:hover { transform: scale(1.05); }
+        .card h3 { font-size: 16px; margin: 10px 0; }
+        .card p { color: #4a148c; font-weight: bold; }
+        .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 15px; margin-top: auto; display: block; }
+        .card button { background: #4a148c; color: white; border: none; padding: 10px; border-radius: 10px; cursor: pointer; width: 100%; margin-top: 10px; }
+
+        /* Estilo dos modais (Pop-ups) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1100; align-items: center; justify-content: center; }
+        .modal-box { background: white; width: 90%; max-width: 400px; padding: 30px; border-radius: 20px; text-align: center; max-height: 90vh; overflow-y: auto; }
+        
+        /* Colunas de gestão de pedidos (Admin) */
+        .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+        .admin-col { background: #e0e0e0; padding: 15px; border-radius: 15px; min-height: 500px; }
+        .admin-col h3 { text-align: center; margin-bottom: 15px; color: #4a148c; }
+        .card-admin { background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); font-size: 14px; }
+        
+        /* Notificações e Filtros */
+        .badge { background: red; color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; display: none; }
+        .filters { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .filter-btn { padding: 10px 20px; border: none; border-radius: 20px; cursor: pointer; background: #ddd; font-weight: bold; }
+        .filter-btn.active { background: #4a148c; color: white; }
+        
+        /* Carrinho e Checkout */
+        .cart-btn { background: #ffca28; padding: 12px 25px; border-radius: 12px; cursor: pointer; font-weight: bold; color: #4a148c; }
+        .cart-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .payment-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .pay-btn { padding: 20px; border: 1px solid #ddd; border-radius: 10px; cursor: pointer; text-align: center; }
+        
+        /* Interface de Chat (Estilo iOS) */
+        .chat-container { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { padding: 10px 20px; cursor: pointer; border-radius: 8px; border: none; background: #ddd; font-weight: bold; }
+        .tab-btn.active { background: #ffca28; color: #4a148c; }
+        
+        .chat-box { flex: 1; background:rgb(255, 254, 255); border-radius: 20px; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.05); min-height: 400px; }
+        .msg { max-width: 75%; padding: 10px 15px; border-radius: 18px; font-size: 15px; position: relative; line-height: 1.4; word-wrap: break-word; }
+        .user-msg { background-color: #7100ce; color: white; align-self: flex-end; border-bottom-right-radius: 5px; }
+        .received-msg { background-color: #e9e9eb; color: black; align-self: flex-start; border-bottom-left-radius: 5px; }
+        .msg-info { font-size: 10px; opacity: 0.7; margin-top: 4px; display: block; }
+        
+        /* Área de input do Chat */
+        .input-area { display: flex; gap: 10px; margin-top: 20px; position: relative; }
+        .input-area input { flex: 1; padding: 15px; border: 1px solid #ddd; border-radius: 25px; outline: none; }
+        .input-area button { padding: 10px 25px; background: #ffca28; border: none; border-radius: 20px; color: #4a148c; font-weight: bold; cursor: pointer; }
+        
+        /* Overlay de Chat Desativado */
+        .chat-disabled-msg { display: none; position: absolute; width: 100%; height: 100%; background: rgba(255,255,255,0.8); align-items: center; justify-content: center; font-weight: bold; color: #d32f2f; border-radius: 25px; z-index: 10; }
+        
+        /* Cards de Configurações e Status de Pedido */
+        .card-config { background: white; padding: 30px; border-radius: 20px; max-width: 600px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); width: 100%; }
+        .form-group { margin-bottom: 15px; }
+        .card-config input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-top: 5px; }
+        .btn-save { background: #28a745; color: white; border: none; padding: 15px; border-radius: 10px; cursor: pointer; width: 100%; font-weight: bold; }
+        
+        /* Barra de progresso do pedido */
+        .status-bar { display: flex; justify-content: space-between; margin: 20px 0; padding: 20px; background: #fff; border-radius: 15px; }
+        .status-step { flex: 1; text-align: center; position: relative; font-size: 12px; color: #aaa; }
+        .status-step.active { color: #4a148c; font-weight: bold; }
+        
+        /* Botões de ação rápida */
+        .btn-action { padding: 8px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 10px; margin-top: 5px; color: white; }
+        .btn-detalhes { background: #4a148c; }
+        .btn-cancel { background: #d32f2f; }
+        .btn-prep { background: #28a745; }
+        
+        /* Home cards com animação */
+        .home-card { 
+            background: #fff; 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease; 
+            cursor: pointer;
+            display: block; 
+            width: 100%; 
+            height: auto;
+        }
+        .home-card:hover { transform: scale(1.02); }
+        .social-icons { display: flex; gap: 10px; }
+        .social-icons img { width: 30px; height: 30px; cursor: pointer; }
+        .search-area { flex: 1; }
+        .search-area input { padding: 10px; border-radius: 20px; border: none; width: 150px; }
+        
+        @media (max-width: 768px) { 
+            .admin-grid { grid-template-columns: 1fr; } 
+            .main-content { padding: 20px; } 
+            h1 { font-size: 22px; } 
+            .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .card { height: 250px; padding: 10px; }
+            .card img { height: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <div class="menu-btn" onclick="document.querySelector('.sidebar').classList.toggle('active')">≡</div>
+        <div class="header-info">
+            <img src="logo-padrao.png" id="logo-header" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+            <span>Açaí Roxinho</span>
+            <a href="admin.html" class="login-emblem" title="Acessar Admin">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="black">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>
+            </a>
+        </div>
+        <div class="search-area"><input type="text" id="search-input" placeholder="Pesquisar..." oninput="filtrarPesquisa()"></div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <img src="logo-padrao.png" id="logo-sidebar" class="logo-display" style="display: block;">
+        <a onclick="showTab('tab-inicio')">Início</a>
+        <a onclick="showTab('tab-cardapio')">Fazer Pedidos</a>
+        <a onclick="showTab('tab-andamento')">Pedidos</a>
+        <a id="link-pedidos-admin" class="admin-only" onclick="showTab('tab-pedidos-admin')">Pedidos Pendentes <span id="badge-pendentes" class="badge">!</span></a>
+        <a onclick="showTab('tab-chat')">Chat Geral</a>
+        <a onclick="showTab('tab-configuracoes')">Configurações</a>
+        <a href="admin.html" id="admin-link" class="admin-only">Painel Administrativo</a>
+        <a href="index.html" style="margin-top: auto;" onclick="sessionStorage.removeItem('adminLogado')">Sair</a>
+    </div>
+
+    <div class="main-content">
+        <div id="tab-pedidos-admin" class="tab-section admin-only">
+            <h1>Gestão de Pedidos</h1>
+            <div class="admin-grid">
+                <div class="admin-col"><h3>Pedido Gerado</h3><div id="col-pendente"></div></div>
+                <div class="admin-col"><h3>Em Preparação</h3><div id="col-preparando"></div></div>
+                <div class="admin-col"><h3>Pedido Concluído</h3><div id="col-concluido"></div></div>
+            </div>
+        </div>
+
+        <div id="tab-inicio" class="tab-section active-tab">
+            <div class="header">
+                <h1>Início</h1>
+                <div class="social-icons">
+                    <a href="https://wa.link/3s32fj"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp"></a>
+                    <a href="https://www.instagram.com/guilherme_giuliani?igsh=bnp5NHNrZ2w2Y24z&utm_source=qr"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png" alt="Instagram"></a>
+                    <a href="#"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7e/Gmail_icon_%282020%29.svg" alt="Gmail"></a>
+                </div>
+            </div>
+            
+            <div class="home-card">
+                <h3>Horário de Funcionamento</h3>
+                <p>Status: <span style="color:green; font-weight:bold;">Aberto</span></p>
+                <p>Horário: 18:00 - 00:00</p>
+            </div>
+            <div class="home-card">
+                <h3>Localização</h3>
+                <p>Local: <span style="color:rgb(224, 9, 178); font-weight:bold;">Rua victorino Diresta 1629</span></p>
+            </div>
+        </div>
+
+        <div id="tab-cardapio" class="tab-section">
+            <div class="header"><h1 id="site-title">Cardápio</h1><div class="cart-btn" onclick="toggleCart()">🛒 Carrinho (<span id="cart-count">0</span>)</div></div>
+            <div class="filters" id="cat-filters"></div>
+            <div class="grid" id="product-grid"></div>
+        </div>
+
+        <div id="tab-andamento" class="tab-section"><h1>Acompanhar Pedido</h1><div id="order-content"><p>Nenhum pedido em andamento.</p></div></div>
+        
+        <div id="tab-chat" class="tab-section">
+            <div class="chat-container">
+                <h1>Centro de Mensagens</h1>
+                <div class="tabs">
+                    <button class="tab-btn active" id="btn-geral" onclick="switchChat('geral')">Chat Geral</button>
+                    <button class="tab-btn" id="btn-suporte" onclick="switchChat('suporte')">Suporte</button>
+                </div>
+                <div class="chat-box" id="chat-box">
+                    <div class="msg received-msg">Olá! Como posso ajudar você hoje?<span class="msg-info">Açaí Roxinho</span></div>
+                </div>
+                <div class="input-area">
+                    <div id="chat-disabled-msg" class="chat-disabled-msg">Chat temporariamente indisponível</div>
+                    <input type="text" id="msg-input" placeholder="Digite sua mensagem...">
+                    <button onclick="sendMessage()">Enviar</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-configuracoes" class="tab-section"><h1>Configurações da Conta</h1><br><div class="card-config"><div class="form-group"><label>Foto de Perfil</label><input type="file" id="foto-input" accept="image/*"></div><div class="form-group"><label>Nome Completo</label><input type="text" id="nome-user"></div><div class="form-group"><label>E-mail</label><input type="email" id="email-user"></div><button class="btn-save" onclick="salvarPerfil()">Salvar Alterações</button></div></div>
+    </div>
+
+    <div id="product-modal" class="modal-overlay" onclick="this.style.display='none'">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <img id="modal-img" style="width:100%; border-radius:15px;">
+            <h2 id="modal-title" style="margin:15px 0;"></h2>
+            <p id="modal-price" style="font-size: 20px; color: #4a148c; font-weight: bold;"></p>
+            <p id="modal-detalhes" style="margin: 15px 0; color: #555; font-size: 14px; font-style: italic;"></p>
+            <button id="modal-add-btn" style="width:100%; padding:15px; background:#4a148c; color:white; border:none; border-radius:10px; margin-top:20px; cursor:pointer;">Adicionar ao Carrinho</button>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Seu Pedido</h2>
+            <div id="cart-items-list" style="margin: 20px 0; max-height: 300px; overflow-y: auto;"></div>
+            <div style="text-align: left; margin-bottom: 10px;">
+                <label style="font-size: 14px; font-weight: bold;">Observações:</label>
+                <textarea id="cart-obs" style="width:100%; height: 60px; margin-top: 5px; padding: 8px; border-radius: 8px; border: 1px solid #ccc;" placeholder="Ex: Tirar banana, sem leite condensado, etc."></textarea>
+            </div>
+            <p><strong>Total: R$ <span id="cart-total-modal">0,00</span></strong></p>
+            <button onclick="openPayment()" style="width:100%; padding:15px; background:#28a745; color:white; border:none; border-radius:10px; margin-top:20px; cursor:pointer;">Prosseguir para Pagamento</button>
+            <button onclick="toggleCart()" style="width:100%; margin-top:10px; background:none; border:none; color:red; cursor:pointer;">Fechar</button>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="modal-overlay"><div class="modal-box"><h3>Forma de Pagamento</h3><div class="payment-grid"><div class="pay-btn" onclick="finalizar('PIX')">📱<br>PIX</div><div class="pay-btn" onclick="finalizar('Cartão')">💳<br>Cartão</div><div class="pay-btn" onclick="finalizar('Dinheiro')">💵<br>Dinheiro</div></div><button onclick="document.getElementById('payment-modal').style.display='none'" style="width:100%; margin-top:20px; padding:10px;">Voltar</button></div></div>
+    <div id="detalhes-modal" class="modal-overlay"><div class="modal-box"><h2 style="color:#4a148c;">Detalhes do Pedido</h2><div id="detalhes-conteudo" style="margin: 20px 0; text-align: left;"></div><button onclick="document.getElementById('detalhes-modal').style.display='none'" style="width:100%; padding:10px; background:#4a148c; color:white; border:none; border-radius:10px;">Fechar</button></div></div>
+    <div id="cancel-modal" class="modal-overlay"><div class="modal-box"><h3>Cancelar Pedido</h3><textarea id="cancel-reason" style="width:100%; height:100px; padding:10px; border-radius:10px;" placeholder="Motivo do cancelamento..."></textarea><div style="display: flex; gap: 10px; margin-top: 20px;"><button onclick="document.getElementById('cancel-modal').style.display='none'" style="flex:1; padding:10px; border-radius:10px;">Fechar</button><button onclick="enviarCancelamento()" style="flex:1; padding:10px; background:#d32f2f; color:white; border:none; border-radius:10px;">Confirmar Cancelamento</button></div></div></div>
+
+    <script>
+        /* --- Variáveis de Estado Global --- */
+        let categorias = JSON.parse(localStorage.getItem('categorias') || '["Açaí", "Complementos", "Sorvetes"]'); 
+        let produtos = JSON.parse(localStorage.getItem('produtos') || '[]'); 
+        let catAtual = categorias[0]; 
+        let cart = [];
+
+        function abrirProduto(nome, preco, img, detalhes) {
+            document.getElementById('modal-title').innerText = nome;
+            document.getElementById('modal-price').innerText = 'R$ ' + parseFloat(preco).toFixed(2).replace('.', ',');
+            document.getElementById('modal-img').src = img;
+            document.getElementById('modal-detalhes').innerText = detalhes || 'Sem detalhes adicionais.';
+            document.getElementById('modal-add-btn').onclick = function() { addItem(nome, preco); document.getElementById('product-modal').style.display = 'none'; };
+            document.getElementById('product-modal').style.display = 'flex';
+        }
+
+        function renderizarDashboard() { 
+            const filterContainer = document.getElementById('cat-filters');
+            const productGrid = document.getElementById('product-grid');
+            
+            if (filterContainer) {
+                filterContainer.innerHTML = categorias.map(c => `<button class="filter-btn ${catAtual === c ? 'active' : ''}" onclick="filtrar('${c}')">${c}</button>`).join(''); 
+            }
+            
+            if (productGrid) {
+                const filtrados = produtos.filter(p => p.categoria === catAtual);
+                productGrid.innerHTML = filtrados.length > 0 ? filtrados.map(p => `
+                    <div class="card" onclick="abrirProduto('${p.nome}', ${p.preco}, '${p.foto}', '${p.detalhes}')">
+                        <h3>${p.nome}</h3>
+                        <p>R$ ${parseFloat(p.preco || 0).toFixed(2).replace('.', ',')}</p>
+                        <img src="${p.foto}" onerror="this.src='placeholder.png'">
+                    </div>
+                `).join('') : "<p style='grid-column: 1/-1; text-align: center; padding: 20px;'>Nenhum item nesta categoria.</p>"; 
+            }
+        }
+
+        function filtrar(c) { catAtual = c; renderizarDashboard(); }
+        function filtrarPesquisa() { 
+            const termo = document.getElementById('search-input').value.toLowerCase(); 
+            const tabAtiva = document.querySelector('.active-tab').id; 
+            if(tabAtiva === 'tab-cardapio') { 
+                const cards = document.querySelectorAll('#product-grid .card'); 
+                cards.forEach(card => card.style.display = card.querySelector('h3').innerText.toLowerCase().includes(termo) ? 'flex' : 'none'); 
+            } 
+        }
+        
+        (function() { 
+            if (sessionStorage.getItem('adminLogado') === 'true') { 
+                const adminStyle = document.getElementById('admin-style');
+                if(adminStyle) adminStyle.innerHTML = '.admin-only { display: block !important; }'; 
+            } 
+            const chatOn = localStorage.getItem('chatOn') !== 'false'; 
+            const isAdmin = sessionStorage.getItem('adminLogado') === 'true'; 
+            const disabledMsg = document.getElementById('chat-disabled-msg');
+            if (!chatOn && !isAdmin && disabledMsg) { 
+                disabledMsg.style.display = 'flex'; 
+            } 
+        })();
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            const siteNome = localStorage.getItem('siteNome'); 
+            if (siteNome) document.title = siteNome + " - Dashboard"; 
+            
+            const siteLogo = localStorage.getItem('siteLogo'); 
+            if (siteLogo) { 
+                const logoSidebar = document.getElementById('logo-sidebar');
+                const logoHeader = document.getElementById('logo-header');
+                if(logoSidebar) logoSidebar.src = siteLogo; 
+                if(logoHeader) logoHeader.src = siteLogo; 
+            }
+            renderizarDashboard();
+        });
+        
+        function showTab(tabId) { 
+            document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active-tab')); 
+            const targetTab = document.getElementById(tabId);
+            if(targetTab) targetTab.classList.add('active-tab'); 
+            document.getElementById('sidebar').classList.remove('active'); 
+            if(tabId === 'tab-andamento') carregarPedidoEmAndamento(); 
+            if(tabId === 'tab-pedidos-admin') renderizarAdmin(); 
+        }
+        
+        function renderizarAdmin() { 
+            const colecoes = {
+                'col-pendente': JSON.parse(localStorage.getItem('pedidos_pendentes') || '[]'), 
+                'col-preparando': JSON.parse(localStorage.getItem('pedidos_preparando') || '[]'), 
+                'col-concluido': JSON.parse(localStorage.getItem('pedidos_concluidos') || '[]')
+            }; 
+            for (let id in colecoes) { 
+                const container = document.getElementById(id); 
+                if(container) {
+                    container.innerHTML = colecoes[id].length === 0 ? "<p style='font-size:12px; margin-top:10px;'>Vazio</p>" : colecoes[id].map(p => `
+                        <div class="card-admin">
+                            <strong>#${p.id} - ${p.cliente}</strong><br>
+                            <small>Itens: ${p.itens.map(i => i.n + ' (x' + i.q + ')').join(', ')}</small><br>
+                            ${id === 'col-pendente' ? `<button class="btn-action btn-prep" onclick="prepararPedido(${p.id})">Preparar</button>` : ''} 
+                            ${id === 'col-preparando' ? `<button class="btn-action btn-prep" onclick="finalizarPreparo(${p.id})">Pronto</button>` : ''} 
+                            <button class="btn-action btn-detalhes" onclick="abrirDetalhesAdmin(${p.id})">Detalhes</button>
+                        </div>
+                    `).join(''); 
+                }
+            } 
+        }
+        
+        function carregarPedidoEmAndamento() { 
+            const container = document.getElementById('order-content'); 
+            const pedido = JSON.parse(localStorage.getItem('meuPedidoAtual')); 
+            if (!pedido || !container) { 
+                if(container) container.innerHTML = "<p>Nenhum pedido em andamento.</p>"; 
+                return; 
+            } 
+            container.innerHTML = `
+                <div class="status-bar">
+                    <div class="status-step ${pedido.status === 'pendente' ? 'active' : ''}">Criado</div>
+                    <div class="status-step ${pedido.status === 'preparando' ? 'active' : ''}">Andamento</div>
+                    <div class="status-step ${pedido.status === 'pronto' ? 'active' : ''}">Pronto</div>
+                </div>
+                <div class="card" style="text-align: left; height: auto;">
+                    <h3>Pedido #${pedido.id}</h3>
+                    <button class="btn-action btn-detalhes" onclick="abrirDetalhes()">Detalhes</button>
+                    <button class="btn-action btn-cancel" onclick="document.getElementById('cancel-modal').style.display='flex'">Cancelar</button>
+                </div>
+            `; 
+        }
+        
+        function addItem(n, p) { 
+            let exists = cart.find(i => i.n === n); 
+            if (exists) exists.q++; 
+            else cart.push({n, p: parseFloat(p), q: 1}); 
+            updateCart(); 
+        }
+        
+        function updateCart() { 
+            let total = 0, list = document.getElementById('cart-items-list'); 
+            if(!list) return;
+            list.innerHTML = ''; 
+            cart.forEach((item) => { 
+                total += item.p * item.q; 
+                list.innerHTML += `<div class="cart-row"><span>${item.n} (x${item.q})</span><span>R$ ${(item.p * item.q).toFixed(2)}</span></div>`; 
+            }); 
+            document.getElementById('cart-total-modal').innerText = total.toFixed(2).replace('.', ','); 
+            document.getElementById('cart-count').innerText = cart.reduce((acc, i) => acc + i.q, 0); 
+        }
+        
+        function toggleCart() { document.getElementById('cart-modal').style.display = (document.getElementById('cart-modal').style.display === 'flex' ? 'none' : 'flex'); }
+        function openPayment() { document.getElementById('cart-modal').style.display = 'none'; document.getElementById('payment-modal').style.display = 'flex'; }
+        
+        function finalizar(metodo) { 
+            const obs = document.getElementById('cart-obs').value;
+            if(typeof registrarNovoPedido === 'function') {
+                registrarNovoPedido(localStorage.getItem('nome') || 'Cliente', 'Endereço Padrão', cart, document.getElementById('cart-total-modal').innerText, obs); 
+            }
+            cart = []; 
+            document.getElementById('cart-obs').value = ''; 
+            updateCart(); 
+            document.getElementById('payment-modal').style.display = 'none'; 
+            alert("Pedido enviado para cozinha!"); 
+            showTab('tab-andamento'); 
+        }
+        
+        function switchChat(tab) { 
+            document.getElementById('btn-geral').className = (tab === 'geral') ? 'tab-btn active' : 'tab-btn'; 
+            document.getElementById('btn-suporte').className = (tab === 'suporte') ? 'tab-btn active' : 'tab-btn'; 
+        }
+        
+        function sendMessage() {
+            let input = document.getElementById('msg-input');
+            if (input.value.trim() === "") return;
+            const chatBox = document.getElementById('chat-box');
+            const agora = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            const div = document.createElement('div');
+            div.className = 'msg user-msg';
+            div.innerHTML = `${input.value}<span class="msg-info">Você • ${agora}</span>`;
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = "";
+        }
+        
+        function salvarPerfil() { 
+            localStorage.setItem('nome', document.getElementById('nome-user').value); 
+            localStorage.setItem('email', document.getElementById('email-user').value); 
+            alert("Dados salvos!"); 
+        }
+    </script>
+</body>
+</html>

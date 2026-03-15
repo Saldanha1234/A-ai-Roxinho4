@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <title>Açaí Roxinho - Sistema Administrativo</title>
+    <style>
+        /* Reset padrão e fontes do sistema */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        
+        /* Estilização do fundo e layout do login */
+        body { background: linear-gradient(135deg, #6a1b9a, #4a148c); display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; }
+        
+        /* Container da caixa de login */
+        .login-container { background: #ffffff; padding: 40px; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); width: 380px; text-align: center; }
+        .logo-text { color: #4a148c; font-size: 32px; font-weight: 800; margin-bottom: 30px; }
+        
+        /* Estilo dos campos de entrada */
+        input, select, textarea { width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 15px; font-size: 16px; outline: none; }
+        
+        /* Botão principal de entrar */
+        .btn-entrar { display: block; width: 100%; padding: 15px; background: linear-gradient(to right, #ffca28, #ffb300); color: #4a148c; text-decoration: none; border-radius: 15px; font-weight: bold; font-size: 18px; cursor: pointer; border: none; margin-top: 20px; }
+        .hidden { display: none; }
+
+        /* Estilo do modal de avisos do sistema */
+        #custom-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 9999; }
+        .modal-content { background: white; padding: 30px; border-radius: 20px; width: 300px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .btn-modal { padding: 10px 30px; background: #4a148c; color: white; border: none; border-radius: 10px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+
+        /* Cores globais e estrutura do painel admin */
+        :root { --primary: #4a148c; --success: #28a745; --danger: #dc3545; --bg: #f8f9fa; }
+        .admin-body { display: flex; height: 100vh; background: var(--bg); width: 100%; }
+        
+        /* Menu lateral (Sidebar) */
+        .sidebar { width: 280px; background: #1a1a1a; color: white; padding: 30px; display: none; flex-direction: column; align-items: center; }
+        .logo-top { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; margin-bottom: 20px; }
+        .menu-item { width: 100%; padding: 15px; cursor: pointer; border-radius: 8px; margin-bottom: 10px; color: #ccc; text-align: center; }
+        .menu-item.active { background: var(--primary); color: white; }
+        
+        /* Área principal onde o conteúdo aparece */
+        .main-content { flex: 1; padding: 40px; overflow-y: auto; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); margin-bottom: 30px; }
+        .label-admin { display: block; font-weight: 600; margin-top: 15px; }
+        .input-admin { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-admin { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; color: white; font-weight: bold; margin-right: 5px; }
+        
+        /* Estilo dos botões On/Off (Switch) */
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success); }
+        input:checked + .slider:before { transform: translateX(24px); }
+    </style>
+</head>
+<body>
+
+    <div id="custom-modal">
+        <div class="modal-content">
+            <h3 id="modal-msg" style="color: #4a148c; margin-bottom: 10px;"></h3>
+            <button class="btn-modal" onclick="fecharModal()">OK</button>
+        </div>
+    </div>
+
+    <div id="auth-area">
+        <div class="login-container" id="screen-login">
+            <h2 class="logo-text">Açaí Roxinho</h2>
+            <input type="email" id="login-email" placeholder="Digite seu e-mail">
+            <input type="password" id="login-pass" placeholder="Digite sua senha">
+            <button class="btn-entrar" onclick="fazerLogin()">Entrar</button>
+        </div>
+    </div>
+
+    <div id="admin-area" class="admin-body" style="display:none;">
+        <div class="sidebar" id="sidebar-admin">
+            <img id="logo-preview" class="logo-top" src="https://via.placeholder.com/120">
+            <h3>Administrador</h3>
+            <div style="width: 100%; margin-top: 20px;">
+                <div class="menu-item active" id="btn-config" onclick="navegar('config')">⚙️ Configurações</div>
+                <div class="menu-item" id="btn-produtos" onclick="navegar('produtos')">📦 Gestão de Produtos</div>
+                <div class="menu-item" id="btn-pagamentos" onclick="navegar('pagamentos')">💳 Gerenciar Pagamentos</div>
+            </div>
+            <a href="dashboard.html" style="color:#ffca28; margin-top:auto; text-decoration:none; padding:15px;">⬅ Voltar ao Site</a>
+        </div>
+
+        <div class="main-content">
+            
+            <div id="config-tab" class="card">
+                <h2>Configurações do Site</h2>
+                <label class="label-admin">Nome da Loja:</label>
+                <input type="text" id="site-nome" class="input-admin">
+                <label class="label-admin">Foto do Servidor/Logo:</label>
+                <input type="file" onchange="uploadLogo(this)" class="input-admin">
+                <div style="margin:20px 0;">
+                    <span>Site Ativo (Manutenção)</span> <label class="switch"><input type="checkbox" id="site-on"><span class="slider"></span></label>
+                </div>
+                <div style="margin:20px 0;">
+                    <span>Chat Ativo</span> <label class="switch"><input type="checkbox" id="chat-on"><span class="slider"></span></label>
+                </div>
+                <button class="btn-admin" style="background:var(--success);" onclick="saveConfig()">Salvar Configurações</button>
+            </div>
+
+            <div id="produtos-tab" class="card" style="display:none;">
+                <h2>Gestão de Produtos</h2>
+                <div style="margin: 20px 0;">
+                    <button class="btn-admin" style="background:var(--primary);" onclick="abrirModal()">+ Novo Produto</button>
+                    <button class="btn-admin" style="background:#6c757d;" onclick="criarCategoria()">+ Nova Categoria</button>
+                </div>
+                <div id="cat-tabs" style="display:flex; gap:10px; margin-bottom:20px;"></div>
+                <table style="width:100%; border-collapse: collapse;">
+                    <thead><tr style="text-align:left; color:#555;"><th>Foto</th><th>Nome</th><th>Preço</th><th>Ações</th></tr></thead>
+                    <tbody id="prod-list"></tbody>
+                </table>
+            </div>
+
+            <div id="pagamentos-tab" class="card" style="display:none;">
+                <h2>Gerenciar Formas de Pagamento</h2>
+                <label class="label-admin">Chave PIX:</label>
+                <input type="text" id="pix-chave" class="input-admin" placeholder="Ex: sua-chave-pix-aqui">
+                <label class="label-admin">Informações de Cartão/Maquininha:</label>
+                <input type="text" id="cartao-info" class="input-admin" placeholder="Ex: Pagamento na entrega (Cartão)">
+                <button class="btn-admin" style="background:var(--success); margin-top:20px;" onclick="savePagamentos()">Salvar Pagamentos</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); align-items:center; justify-content:center; z-index:9999;">
+        <div style="background:white; padding:40px; border-radius:20px; width:500px; max-height: 90vh; overflow-y: auto;">
+            <h2 id="modal-title-prod">Produto</h2>
+            <input type="hidden" id="edit-id">
+            <label class="label-admin">Nome:</label><input type="text" id="p-nome" class="input-admin">
+            <label class="label-admin">Preço:</label><input type="number" id="p-preco" class="input-admin">
+            <label class="label-admin">Categoria:</label><select id="p-cat" class="input-admin"></select>
+            <label class="label-admin">Detalhes do Produto:</label>
+            <textarea id="p-detalhes" class="input-admin" rows="3" placeholder="Ex: Descrição, ingredientes, tamanho..."></textarea>
+            <label class="label-admin">Foto:</label><input type="file" id="p-foto" class="input-admin">
+            <button class="btn-admin" style="background:var(--success); margin-top:20px;" onclick="salvarProduto()">Salvar</button>
+            <button class="btn-admin" style="background:#6c757d;" onclick="document.getElementById('modal').style.display='none'">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        // Dados de acesso do administrador
+        const ADMIN_EMAIL = "guilhermegiulian668010@gmail.com";
+        const ADMIN_PASS = "1234";
+
+        // Lógica para abrir o modal de mensagem customizado
+        function mostrarModal(msg) {
+            document.getElementById('modal-msg').innerText = msg;
+            document.getElementById('custom-modal').style.display = 'flex';
+        }
+        
+        // Lógica para fechar o modal de mensagem
+        function fecharModal() { document.getElementById('custom-modal').style.display = 'none'; }
+
+        // Verifica se o admin já está logado ao carregar a página
+        if (sessionStorage.getItem('adminLogado') === 'true') { mostrarAdmin(); }
+
+        // Lógica de autenticação do login
+        function fazerLogin() { 
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+                sessionStorage.setItem('adminLogado', 'true');
+                localStorage.setItem('isAdmin', 'true'); // Flag para o dashboard reconhecer o admin
+                mostrarAdmin(); 
+            } else { mostrarModal("E-mail ou senha incorretos. Acesso negado."); }
+        }
+
+        // Função que libera a visualização do painel admin
+        function mostrarAdmin() {
+            document.getElementById('auth-area').style.display = 'none'; 
+            document.getElementById('admin-area').style.display = 'flex'; 
+            document.getElementById('sidebar-admin').style.display = 'flex';
+        }
+        
+        // Inicialização das categorias (pega do storage ou usa padrão)
+        let categorias = JSON.parse(localStorage.getItem('categorias') || '["Açaí", "Complementos", "Sorvetes"]');
+        let catSelecionada = categorias[0];
+        
+        // Sistema de navegação entre as abas do admin
+        function navegar(tab) {
+            document.getElementById('config-tab').style.display = (tab === 'config' ? 'block' : 'none');
+            document.getElementById('produtos-tab').style.display = (tab === 'produtos' ? 'block' : 'none');
+            document.getElementById('pagamentos-tab').style.display = (tab === 'pagamentos' ? 'block' : 'none');
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            document.getElementById('btn-' + tab).classList.add('active');
+            if(tab === 'produtos') renderizarCategorias();
+        }
+
+        // Lógica para ler o arquivo da logo e salvar no localStorage
+        function uploadLogo(input) {
+            const reader = new FileReader();
+            reader.onload = (e) => { localStorage.setItem('siteLogo', e.target.result); document.getElementById('logo-preview').src = e.target.result; };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        // Gera os botões de categorias e as opções do select no modal
+        function renderizarCategorias() {
+            const container = document.getElementById('cat-tabs');
+            const select = document.getElementById('p-cat');
+            container.innerHTML = categorias.map(c => `<button class="btn-admin" style="background:${catSelecionada === c ? '#4a148c' : '#ddd'};" onclick="filtrar('${c}')">${c}</button>`).join('');
+            select.innerHTML = categorias.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        // Adiciona uma nova categoria na lista
+        function criarCategoria() {
+            const nova = prompt("Nome da nova categoria:");
+            if (nova) { categorias.push(nova); localStorage.setItem('categorias', JSON.stringify(categorias)); renderizarCategorias(); }
+        }
+
+        // Filtra a lista de produtos pela categoria clicada
+        function filtrar(c) { catSelecionada = c; renderizarCategorias(); listar(); }
+
+        // Salva as informações de pagamento no storage
+        function savePagamentos() {
+            localStorage.setItem('pixChave', document.getElementById('pix-chave').value);
+            localStorage.setItem('cartaoInfo', document.getElementById('cartao-info').value);
+            mostrarModal("Dados de pagamento atualizados com sucesso!");
+        }
+
+        // Lógica principal de salvar produto (trata a imagem primeiro)
+        function salvarProduto() {
+            const id = document.getElementById('edit-id').value;
+            const file = document.getElementById('p-foto').files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => concluirSalvar(id, e.target.result);
+                reader.readAsDataURL(file);
+            } else concluirSalvar(id, null);
+        }
+
+        // Finaliza o salvamento do produto no array e no storage
+        function concluirSalvar(id, img) {
+            let prods = JSON.parse(localStorage.getItem('produtos') || '[]');
+            let p = { 
+                nome: document.getElementById('p-nome').value, 
+                preco: document.getElementById('p-preco').value, 
+                categoria: document.getElementById('p-cat').value,
+                detalhes: document.getElementById('p-detalhes').value,
+                foto: img || (id !== '' ? prods[id].foto : '')
+            };
+            if(id !== '') prods[id] = p; else prods.push(p);
+            localStorage.setItem('produtos', JSON.stringify(prods));
+            document.getElementById('modal').style.display = 'none';
+            listar();
+        }
+
+        // Renderiza a tabela de produtos baseada no filtro de categoria
+        function listar() {
+            let prods = JSON.parse(localStorage.getItem('produtos') || '[]');
+            document.getElementById('prod-list').innerHTML = prods.filter(p => p.categoria === catSelecionada).map((p, i) => `<tr><td><img src="${p.foto}" width="50" style="border-radius:10px;"></td><td>${p.nome}</td><td>R$ ${p.preco}</td><td><button onclick="abrirModal(${i})">Editar</button></td></tr>`).join('');
+        }
+
+        // Abre o modal de produto (limpa se for novo, preenche se for editar)
+        function abrirModal(id = null) {
+            document.getElementById('modal').style.display = 'flex';
+            if(id !== null) {
+                let prods = JSON.parse(localStorage.getItem('produtos'));
+                let p = prods[id];
+                document.getElementById('p-nome').value = p.nome; 
+                document.getElementById('p-preco').value = p.preco; 
+                document.getElementById('p-cat').value = p.categoria; 
+                document.getElementById('p-detalhes').value = p.detalhes || '';
+                document.getElementById('edit-id').value = id;
+            } else { 
+                document.getElementById('edit-id').value = ''; 
+                document.getElementById('p-nome').value = '';
+                document.getElementById('p-preco').value = '';
+                document.getElementById('p-detalhes').value = '';
+            }
+        }
+
+        // Salva as configurações de estado do site e chat
+        function saveConfig() { 
+            localStorage.setItem('siteOn', document.getElementById('site-on').checked); 
+            localStorage.setItem('chatOn', document.getElementById('chat-on').checked); 
+            localStorage.setItem('siteNome', document.getElementById('site-nome').value); 
+            mostrarModal("Configurações salvas com sucesso!"); 
+        }
+        
+        // Carregamento inicial de todos os dados salvos para preencher os campos
+        document.getElementById('site-on').checked = localStorage.getItem('siteOn') !== 'false';
+        document.getElementById('chat-on').checked = localStorage.getItem('chatOn') !== 'false';
+        document.getElementById('site-nome').value = localStorage.getItem('siteNome') || '';
+        document.getElementById('logo-preview').src = localStorage.getItem('siteLogo') || 'https://via.placeholder.com/120';
+        document.getElementById('pix-chave').value = localStorage.getItem('pixChave') || '';
+        document.getElementById('cartao-info').value = localStorage.getItem('cartaoInfo') || '';
+        listar();
+    </script>
+</body>
+</html>

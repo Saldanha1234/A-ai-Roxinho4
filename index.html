@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Açaí Roxinho - Bem-vindo</title>
+    <style>
+        /* Reset e altura total */
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #ffffff; }
+
+        /* Tela de Loading que cobre tudo */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        /* Configuração da Logo */
+        .logo-splash {
+            width: 100px; /* Tamanho da logo */
+            margin-bottom: 40px;
+        }
+
+        /* Barra de carregamento roxa */
+        .progress-container {
+            width: 100px;
+            height: 5px;
+            border: 2px solid #4a148c;
+            border-radius: 5px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: #4a148c;
+            animation: load 5s linear forwards;
+        }
+
+        @keyframes load {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <img src="logo.png" alt="Açaí Roxinho" class="logo-splash">
+        
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(() => {
+            window.location.href = 'dashboard.html';
+        }, 5000); 
+    </script>
+</body>
+</html>
